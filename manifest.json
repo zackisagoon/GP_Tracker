@@ -3,7 +3,7 @@
   "short_name": "Go Postal",
   "description": "Keep track of what they're trying to not pay you for.",
 
-  "start_url": "/",
+  "start_url": "/GP_Tracker",
 
   "display": "standalone",
 
