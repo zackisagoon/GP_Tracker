@@ -1,0 +1,479 @@
+/* ================================================================
+   1. CSS Variables
+   2. Reset & Base
+   3. Layout (header, tabs, content area)
+   4. Item Cards
+   5. Buttons & Action Bar
+   6. History Tab specifics
+   7. Utility classes
+   8. Animations
+================================================================ */
+
+
+/* ----------------------------------------------------------------
+   1. CSS VARIABLES
+---------------------------------------------------------------- */
+:root {
+  /* Color palette */
+  --color-bg:         #0f0f13;       /* Page background — deep near-black */
+  --color-surface:    #1a1a24;       /* Card / panel background */
+  --color-surface-2:  #22222f;       /* Slightly lighter surface for hover states */
+  --color-border:     #2e2e42;       /* Subtle borders */
+  --color-accent:     #7c6af7;       /* Primary purple accent */
+  --color-accent-dim: #3d3578;       /* Dimmer accent for pressed states */
+  --color-danger:     #f76a6a;       /* Minus / destructive action color */
+  --color-danger-dim: #6b2c2c;
+  --color-text:       #e8e8f0;       /* Primary text */
+  --color-text-dim:   #7a7a99;       /* Secondary / label text */
+  --color-success:    #6af7a8;       /* Save confirmation green */
+
+  /* Spacing scale */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+
+  /* Typography */
+  --font-main:    'Georgia', 'Times New Roman', serif;  /* Body text */
+  --font-display: 'Courier New', 'Courier', monospace;  /* Headings */
+
+  /* Layout */
+  --header-height:  64px;
+  --tabbar-height:  60px;
+  --border-radius:  12px;
+}
+
+
+/* ----------------------------------------------------------------
+   2. RESET & BASE
+---------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+
+/* ----------------------------------------------------------------
+   3. LAYOUT
+---------------------------------------------------------------- */
+
+/* --- Header --- */
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 100;
+  padding-top: env(safe-area-inset-top);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-md);
+  height: 100%;
+}
+
+.app-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: normal;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.header-date {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  letter-spacing: 0.05em;
+}
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--tabbar-height);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--color-text-dim);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tab-btn.active {
+  color: var(--color-accent);
+}
+
+.tab-icon {
+  font-size: 1.2rem;
+}
+
+.content {
+  margin-top: var(--header-height);
+  margin-bottom: var(--tabbar-height);
+  padding: var(--space-md);
+  overflow-y: auto;
+  height: calc(100dvh - var(--header-height) - var(--tabbar-height));
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+
+/* ----------------------------------------------------------------
+   4. ITEM CARDS
+---------------------------------------------------------------- */
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+}
+
+.item-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  display: flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  gap: var(--space-md);
+  transition: border-color 0.2s ease;
+}
+
+.item-card:active {
+  border-color: var(--color-accent);
+}
+
+.item-label {
+  flex: 1;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.item-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.btn-count {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, background 0.15s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.btn-count:active {
+  transform: scale(0.88);
+}
+
+.btn-plus {
+  background: var(--color-accent);
+  color: white;
+}
+
+.btn-plus:active {
+  background: var(--color-accent-dim);
+}
+
+.btn-minus {
+  background: var(--color-danger);
+  color: white;
+}
+
+.btn-minus:active {
+  background: var(--color-danger-dim);
+}
+
+.item-count-input {
+  width: 52px;
+  height: 36px;
+  text-align: center;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  appearance: textfield;
+}
+
+.item-count-input::-webkit-outer-spin-button,
+.item-count-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.item-count-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.history-view .btn-count {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.history-view .item-count-input {
+  border-color: transparent;
+  background: transparent;
+  pointer-events: none;
+  font-size: 1.2rem;
+  color: var(--color-text-dim);
+}
+
+
+/* ----------------------------------------------------------------
+   5. BUTTONS & ACTION BAR
+---------------------------------------------------------------- */
+.action-bar {
+  padding: var(--space-md) 0 var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.btn-save, .btn-edit {
+  width: 100%;
+  max-width: 320px;
+  padding: var(--space-md);
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn-save:active, .btn-edit:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.btn-save {
+  background: var(--color-accent);
+  color: white;
+}
+
+.btn-edit {
+  background: var(--color-surface-2);
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+}
+
+.btn-edit.is-saving {
+  background: var(--color-accent);
+  color: white;
+  border-color: var(--color-accent);
+}
+
+.save-status {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--color-success);
+  letter-spacing: 0.08em;
+  min-height: 1.2em;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.save-status.visible {
+  opacity: 1;
+}
+
+
+/* ----------------------------------------------------------------
+   6. HISTORY TAB
+---------------------------------------------------------------- */
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm) 0 var(--space-md);
+  gap: var(--space-md);
+}
+
+.date-arrow {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  color: var(--color-text);
+  font-size: 1.2rem;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.date-arrow:active {
+  background: var(--color-surface-2);
+}
+
+.date-display-wrap {
+  position: relative;
+  flex: 1;
+  text-align: center;
+}
+
+.date-display {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  cursor: pointer;
+  border-bottom: 1px dashed var(--color-text-dim);
+  padding-bottom: 2px;
+}
+
+
+/* ----------------------------------------------------------------
+   7. UTILITY CLASSES
+---------------------------------------------------------------- */
+.hidden-date-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+
+/* ----------------------------------------------------------------
+   9. OVERVIEW TAB
+---------------------------------------------------------------- */
+.range-bar {
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0 var(--space-md);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.range-btn {
+  flex: 1;
+  min-width: 40px;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text-dim);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.range-btn.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+
+.range-btn:active {
+  opacity: 0.75;
+}
+
+.chart-container {
+  width: 100%;
+  height: calc(100dvh - var(--header-height) - var(--tabbar-height) - 80px);
+  min-height: 300px;
+}
+
+.chart-loading {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  text-align: center;
+  padding: var(--space-xl);
+  letter-spacing: 0.08em;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.item-card {
+  animation: slideIn 0.25s ease both;
+}
+
+.item-card {
+  animation-delay: calc(var(--i, 0) * 30ms);
+}

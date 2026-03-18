@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+
+  <title>Go Postal</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Go Postal" />
+
+  <link rel="apple-touch-icon" sizes="192x192" href="img/192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="img/512.png" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="img/192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="app-title">Go Postal</h1>
+      <p class="header-date" id="headerDate"></p>
+    </div>
+  </header>
+
+  <!-- ============================================================
+    TAB BAR
+  ============================================================ -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">
+      <span class="tab-icon">◉</span>
+      <span>Today</span>
+    </button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+      <span class="tab-icon">◈</span>
+      <span>History</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+    MAIN CONTENT AREA
+    Contains both tab panels. Only one is visible at a time.
+  ============================================================ -->
+  <main class="content">
+
+    <!-- ----------------------------------------------------------
+      TAB 1: TRACKER
+    ---------------------------------------------------------- -->
+    <section id="tab-tracker" class="tab-panel active">
+
+      <!-- List of items-->
+      <div class="item-list" id="trackerList"></div>
+
+      <!-- Save button-->
+      <div class="action-bar">
+        <button class="btn-save" id="saveBtn" onclick="saveToday()">Save Today</button>
+        <p class="save-status" id="saveStatus"></p>
+      </div>
+
+    </section>
+
+    <!-- ----------------------------------------------------------
+      TAB 2: HISTORY
+    ---------------------------------------------------------- -->
+    <section id="tab-history" class="tab-panel">
+
+      <!-- Date navigation -->
+      <div class="date-nav">
+        <button class="date-arrow" onclick="changeHistoryDate(-1)">&#8592;</button>
+        <div class="date-display-wrap">
+          <span class="date-display" id="historyDateDisplay" onclick="openDatePicker()"></span>
+          <input type="date" id="historyDatePicker" class="hidden-date-input" onchange="onDatePickerChange()" />
+        </div>
+        <button class="date-arrow" onclick="changeHistoryDate(1)">&#8594;</button>
+      </div>
+
+      <!-- Item list for history -->
+      <div class="item-list" id="historyList"></div>
+
+      <!-- Edit / Save button -->
+      <div class="action-bar">
+        <button class="btn-edit" id="editBtn" onclick="toggleEditMode()">Edit</button>
+        <p class="save-status" id="historyStatus"></p>
+      </div>
+
+    </section>
+    <!-- ----------------------------------------------------------
+      TAB 3: OVERVIEW
+    ---------------------------------------------------------- -->
+    <section id="tab-overview" class="tab-panel">
+
+      <div class="range-bar">
+        <button class="range-btn active" data-range="7"  onclick="selectRange(this)">1W</button>
+        <button class="range-btn"        data-range="30" onclick="selectRange(this)">1M</button>
+        <button class="range-btn"        data-range="90" onclick="selectRange(this)">3M</button>
+        <button class="range-btn"        data-range="180" onclick="selectRange(this)">6M</button>
+        <button class="range-btn"        data-range="270" onclick="selectRange(this)">9M</button>
+        <button class="range-btn"        data-range="365" onclick="selectRange(this)">1Y</button>
+      </div>
+
+      <div id="overviewChart" class="chart-container"></div>
+
+      <p class="chart-loading" id="chartLoading">Loading...</p>
+
+    </section>
+
+  </main>
+
+  <script src="db.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js" defer></script>
+  <script src="overview.js" defer></script>
+
+</body>
+</html>
