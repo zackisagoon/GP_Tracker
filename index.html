@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 
   <title>Go Postal</title>
 
@@ -107,6 +107,10 @@
       <div id="overviewChart" class="chart-container"></div>
 
       <p class="chart-loading" id="chartLoading">Loading...</p>
+ 
+      <div class="export-bar">
+        <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+      </div>
 
     </section>
 
@@ -116,6 +120,8 @@
   <script src="app.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js" defer></script>
   <script src="overview.js" defer></script>
-
+  <script>
+    document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+  </script>
 </body>
 </html>

@@ -477,3 +477,38 @@ body {
 .item-card {
   animation-delay: calc(var(--i, 0) * 30ms);
 }
+
+.chart-container {
+  touch-action: none;
+}
+
+.btn-edit.is-editing {
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.export-bar {
+  padding: var(--space-sm) 0 var(--space-md);
+  display: flex;
+  justify-content: center;
+}
+
+.btn-export {
+  padding: var(--space-sm) var(--space-xl);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  color: var(--color-text-dim);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-export:active {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}

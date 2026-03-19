@@ -14,15 +14,24 @@
 ================================================================ */
 const ITEMS = [
   "Outgoing",
+  "Scans",
   "Packages",
   "Raw Letters",
   "Raw Flats",
   "Tub Flats",
   "Accountables",
-  "RRECS 1",
-  "RRECS 2",
-  "RRECS 3",
-  "RRECS 4",
+  "Unscan (Box)",
+  "Unscan (Door)",
+  "Trip to Door",
+  "Door Misc",
+  "Carrier Pickup Events",
+  "Carrier Pickup Items",
+  "Flats WSS",
+  "Letters WSS",
+  "Flats Box Holder",
+  "Letter Box Holder",
+  "Postage Due",
+  "Stamp Stock",
 ];
 
 /* ================================================================
@@ -113,7 +122,6 @@ function renderTracker() {
 
 function adjustCount(tab, index, delta) {
   const counts = tab === "tracker" ? todayCounts : historyCounts;
-  
   counts[index] = Math.max(0, counts[index] + delta);
 
   const inputs = document.querySelectorAll(
@@ -122,6 +130,8 @@ function adjustCount(tab, index, delta) {
   if (inputs[index]) {
     inputs[index].value = counts[index];
   }
+
+  if (tab === "history") autoSaveHistory();
 }
 
 function onInputChange(tab, index, value) {
@@ -135,6 +145,8 @@ function onInputChange(tab, index, value) {
   if (inputs[index]) {
     inputs[index].value = counts[index];
   }
+
+  if (tab === "history") autoSaveHistory();
 }
 
 async function saveToday() {
@@ -172,16 +184,35 @@ function syncInputsToState(tab) {
    5. HISTORY TAB
 ================================================================ */
 
+/* ================================================================
+   5. HISTORY TAB
+   Browse and edit counts from previous days.
+   
+   Edit mode now persists across date changes and saves automatically
+   on every +/− press or input change — no separate Save button needed.
+================================================================ */
+
+/*
+  renderHistory()
+  Builds the item cards in the History tab.
+  Edit mode state (isEditMode) is preserved across date navigation —
+  the list just re-renders with buttons shown or hidden accordingly.
+*/
 function renderHistory() {
   const list = document.getElementById("historyList");
   list.innerHTML = "";
 
-  list.className = "item-list history-view";
+  // Apply the correct class based on current edit mode state
+  // (isEditMode persists — we no longer reset it on date change)
+  list.className = isEditMode ? "item-list" : "item-list history-view";
 
+  // Update the header date
   document.getElementById("headerDate").textContent = formatDisplayDate(historyDate);
 
+  // Update the date shown between the arrows
   document.getElementById("historyDateDisplay").textContent = formatDisplayDate(historyDate);
 
+  // Sync the hidden date picker's value (so it opens on the right date)
   document.getElementById("historyDatePicker").value = historyDate;
 
   ITEMS.forEach((itemName, index) => {
@@ -218,9 +249,9 @@ function renderHistory() {
   updateEditModeUI();
 }
 
+
 async function loadHistoryDate(dateStr) {
   historyDate = dateStr;
-  isEditMode = false;
 
   const counts = await loadDay(dateStr);
   historyCounts = counts || ITEMS.map(() => 0);
@@ -228,9 +259,8 @@ async function loadHistoryDate(dateStr) {
   renderHistory();
 }
 
-async function changeHistoryDate(delta) {
-  isEditMode = false;
 
+async function changeHistoryDate(delta) {
   const newDate = offsetDate(historyDate, delta);
   await loadHistoryDate(newDate);
 }
@@ -239,6 +269,7 @@ function openDatePicker() {
   document.getElementById("historyDatePicker").showPicker();
 }
 
+
 async function onDatePickerChange() {
   const picker = document.getElementById("historyDatePicker");
   if (picker.value) {
@@ -246,35 +277,34 @@ async function onDatePickerChange() {
   }
 }
 
-async function toggleEditMode() {
-  if (!isEditMode) {
-    isEditMode = true;
-    updateEditModeUI();
-  } else {
-    try {
-      syncInputsToState("history");
-      await saveDay(historyDate, historyCounts);
-      isEditMode = false;
-      updateEditModeUI();
-      showStatus("historyStatus", "✓ Saved");
-    } catch (err) {
-      console.error("History save failed:", err);
-      showStatus("historyStatus", "Save failed — try again");
-    }
+
+async function autoSaveHistory() {
+  if (!isEditMode) return;
+  try {
+    await saveDay(historyDate, historyCounts);
+  } catch (err) {
+    console.error("Auto-save failed:", err);
   }
 }
 
+function toggleEditMode() {
+  isEditMode = !isEditMode;
+  updateEditModeUI();
+}
+
 function updateEditModeUI() {
-  const list = document.getElementById("historyList");
+  const list    = document.getElementById("historyList");
   const editBtn = document.getElementById("editBtn");
 
   if (isEditMode) {
     list.classList.remove("history-view");
-    editBtn.textContent = "Save Changes";
-    editBtn.classList.add("is-saving");
+    editBtn.textContent = "Done";
+    editBtn.classList.add("is-editing");
+    editBtn.classList.remove("is-saving");
   } else {
     list.classList.add("history-view");
     editBtn.textContent = "Edit";
+    editBtn.classList.remove("is-editing");
     editBtn.classList.remove("is-saving");
   }
 }

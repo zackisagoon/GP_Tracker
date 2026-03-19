@@ -52,7 +52,7 @@ function buildChartData(records, startDate, endDate) {
     cursor = offsetDate(cursor, 1);
   }
 
-  const series = ITEMS.map((itemName, itemIndex) => {
+    const series = ITEMS.map((itemName, itemIndex) => {
     const data = dates.map((date) => {
       const counts = recordMap[date];
       return counts && counts[itemIndex] != null ? counts[itemIndex] : 0;
@@ -61,10 +61,9 @@ function buildChartData(records, startDate, endDate) {
     return {
       name: itemName,
       type: "line",
-      stack: "total",
       smooth: true,
       areaStyle: {
-        opacity: 0.6,
+        opacity: 0.15,
       },
       emphasis: {
         focus: "series",
@@ -193,4 +192,40 @@ async function renderOverview() {
   chart.setOption(option, true);
 
   chart.resize();
+}
+
+/* ----------------------------------------------------------------
+   CSV EXPORT
+---------------------------------------------------------------- */
+async function exportCSV() {
+  const allRecords = await loadDateRange("0000-01-01", "9999-12-31");
+
+  if (allRecords.length === 0) {
+    alert("No data saved yet to export.");
+    return;
+  }
+
+  const header = ["Date", ...ITEMS].join(",");
+
+  const rows = allRecords.map((record) => {
+    const counts = ITEMS.map((_, i) => (record.counts[i] != null ? record.counts[i] : 0));
+    return [record.date, ...counts].join(",");
+  });
+
+  const csvContent = [header, ...rows].join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+
+  const url = URL.createObjectURL(blob);
+
+  const filename = `tracker-export-${todayString()}.csv`;
+
+  const link = document.createElement("a");
+  link.href     = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }

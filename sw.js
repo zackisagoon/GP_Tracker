@@ -1,5 +1,5 @@
 const APP_PREFIX = "go-postal-v";
-const CACHE_VERSION = "1.0.1";
+const CACHE_VERSION = "1.1.0";
 
 const CACHE_NAME = APP_PREFIX + CACHE_VERSION;
 
